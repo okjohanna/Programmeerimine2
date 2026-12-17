@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\Pictures\product-placeholder.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="MediatR" Version="15.0.0" />
@@ -19,6 +23,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KooliProjekt.Application\KooliProjekt.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\Pictures\product-placeholder.jpg" />
   </ItemGroup>
 
 </Project>

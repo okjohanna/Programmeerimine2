@@ -41,6 +41,14 @@ namespace KooliProjekt.WebAPI
 
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                context.Database.Migrate();   // loob andmebaasi ja rakendab migratsioonid
+                SeedData.Generate(context);   // lisab algandmed, kui tabelid on tühjad
+            }
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
