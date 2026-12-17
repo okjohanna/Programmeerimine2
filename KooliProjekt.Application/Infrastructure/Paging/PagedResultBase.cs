@@ -1,4 +1,4 @@
-﻿namespace KooliProjekt.Application.Infrastructure.Paging
+namespace KooliProjekt.Application.Infrastructure.Paging
 {
     public abstract class PagedResultBase
     {

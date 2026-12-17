@@ -22,6 +22,7 @@ namespace KooliProjekt.Application.Features.Categories
         public async Task<OperationResult<IEnumerable<CategoryDto>>> Handle(ListCategoriesQuery request, CancellationToken cancellationToken)
         {
             var categories = await _dbContext.Categories
+                .AsNoTracking()
                 .Select(c => new CategoryDto
                 {
                     Id = c.Id,

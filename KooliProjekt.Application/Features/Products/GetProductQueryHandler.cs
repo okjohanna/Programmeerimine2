@@ -22,6 +22,7 @@ namespace KooliProjekt.Application.Features.Products
         public async Task<OperationResult<ProductDto>> Handle(GetProductQuery request, CancellationToken cancellationToken)
         {
             var product = await _dbContext.Products
+                .AsNoTracking()
                 .Where(p => p.Id == request.Id)
                 .Select(p => new ProductDto
                 {

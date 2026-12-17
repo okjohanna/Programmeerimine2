@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Infrastructure.Paging;
 using Microsoft.EntityFrameworkCore;
@@ -10,31 +9,33 @@ namespace KooliProjekt.Application.Data
 {
     public static class PagingExtensions
     {
-        public static async Task<PagedResult<T>> GetPagedAsync<T>(this IQueryable<T> query, int page, int pageSize)
+        public static async Task<PagedResult<T>> GetPagedAsync<T>(
+            this IQueryable<T> query,
+            int page,
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
             page = Math.Max(page, 1);
-            if (pageSize == 0)
-            {
-                pageSize = 10;
-            }
+            pageSize = pageSize > 0 ? pageSize : 10;
 
-            var result = new PagedResult<T>
+            var rowCount = await query.CountAsync(cancellationToken);
+            var pageCount = rowCount == 0
+                ? 0
+                : (rowCount + pageSize - 1) / pageSize;
+
+            var results = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return new PagedResult<T>
             {
                 CurrentPage = page,
+                PageCount = pageCount,
                 PageSize = pageSize,
-                RowCount = await query.CountAsync()
+                RowCount = rowCount,
+                Results = results
             };
-
-            var pageCount = (double)result.RowCount / pageSize;
-            result.PageCount = (int)Math.Ceiling(pageCount);
-
-            var skip = (page - 1) * pageSize;
-            result.Results = await query
-                .Skip(skip)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return result;
         }
     }
 }

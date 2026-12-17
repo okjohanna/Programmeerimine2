@@ -22,6 +22,7 @@ namespace KooliProjekt.Application.Features.Orders
         public async Task<OperationResult<IEnumerable<OrderDto>>> Handle(ListOrdersQuery request, CancellationToken cancellationToken)
         {
             var orders = await _dbContext.Orders
+                .AsNoTracking()
                 .Select(o => new OrderDto
                 {
                     Id = o.Id,

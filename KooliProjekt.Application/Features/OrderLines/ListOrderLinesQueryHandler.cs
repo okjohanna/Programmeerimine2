@@ -22,6 +22,7 @@ namespace KooliProjekt.Application.Features.OrderLines
         public async Task<OperationResult<IEnumerable<OrderLineDto>>> Handle(ListOrderLinesQuery request, CancellationToken cancellationToken)
         {
             var orderLines = await _dbContext.OrderLines
+                .AsNoTracking()
                 .Select(line => new OrderLineDto
                 {
                     Id = line.Id,

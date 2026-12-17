@@ -134,6 +134,51 @@ namespace KooliProjekt.Application.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("KooliProjekt.Application.Data.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsAdmin = true,
+                            PasswordHash = "ze9SsRUai6hrknOSO2hgGuNowTIc4RTWzvzaOxNAoMzSvmd8p7NI9TSWQL3207X+",
+                            UserName = "demoAdmin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsAdmin = false,
+                            PasswordHash = "ymx14B7sPPARM43YB/sDWXF6VpnWkBsU/gIwNoB7YAsIX94U7yaxiUUYLB4SxB4f",
+                            UserName = "demoUser"
+                        });
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("KooliProjekt.Application.Data.OrderLine", b =>
                 {
                     b.HasOne("KooliProjekt.Application.Data.Order", "Order")

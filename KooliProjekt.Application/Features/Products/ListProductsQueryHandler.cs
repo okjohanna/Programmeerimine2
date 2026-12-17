@@ -23,6 +23,7 @@ namespace KooliProjekt.Application.Features.Products
         public async Task<OperationResult<IEnumerable<ProductDto>>> Handle(ListProductsQuery request, CancellationToken cancellationToken)
         {
             var products = await _dbContext.Products
+                .AsNoTracking()
                 .Select(p => new ProductDto
                 {
                     Id = p.Id,

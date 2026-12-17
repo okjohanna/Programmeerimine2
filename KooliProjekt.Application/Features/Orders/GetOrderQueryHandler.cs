@@ -21,6 +21,7 @@ namespace KooliProjekt.Application.Features.Orders
         public async Task<OperationResult<OrderDto>> Handle(GetOrderQuery request, CancellationToken cancellationToken)
         {
             var order = await _dbContext.Orders
+                .AsNoTracking()
                 .Where(o => o.Id == request.Id)
                 .Select(o => new OrderDto
                 {
