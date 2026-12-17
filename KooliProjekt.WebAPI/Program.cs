@@ -50,7 +50,6 @@ namespace KooliProjekt.WebAPI
 
             app.UseAuthorization();
 
-
             app.MapControllers();
 
             app.Run();
