@@ -7,5 +7,6 @@ namespace KooliProjekt.Application.Features.Public
 {
     public class ListCategoriesQuery : IRequest<OperationResult<IEnumerable<CategoryDto>>>
     {
+        public string Name { get; set; } = string.Empty;
     }
 }

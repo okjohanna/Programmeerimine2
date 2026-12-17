@@ -25,6 +25,15 @@ namespace KooliProjekt.Application.Features.Orders
         public async Task<OperationResult<IEnumerable<OrderDto>>> Handle(ListOrdersQuery request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Orders.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(request.Status))
+            {
+                query = query.Where(order => order.Status == request.Status);
+            }
+            if (request.UserId.HasValue)
+            {
+                query = query.Where(order => order.UserId == request.UserId.Value);
+            }
+
             if (!_userProvider.IsAdmin())
             {
                 var userId = _userProvider.GetUserId();

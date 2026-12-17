@@ -7,5 +7,6 @@ namespace KooliProjekt.Application.Features.Public
 {
     public class ListMyOrdersQuery : IRequest<OperationResult<IEnumerable<OrderDto>>>
     {
+        public string Status { get; set; } = string.Empty;
     }
 }

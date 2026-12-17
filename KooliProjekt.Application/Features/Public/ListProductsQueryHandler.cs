@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Dto;
-using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -15,25 +14,33 @@ namespace KooliProjekt.Application.Features.Public
     public class ListProductsQueryHandler : IRequestHandler<ListProductsQuery, OperationResult<IEnumerable<ProductDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
-        private readonly IUserProvider _userProvider;
 
-        public ListProductsQueryHandler(ApplicationDbContext dbContext, IUserProvider userProvider)
+        public ListProductsQueryHandler(ApplicationDbContext dbContext)
         {
             _dbContext = dbContext;
-            _userProvider = userProvider;
         }
 
         public async Task<OperationResult<IEnumerable<ProductDto>>> Handle(ListProductsQuery request, CancellationToken cancellationToken)
         {
-            var userId = await PublicUserAccess.GetUserIdAsync(_dbContext, _userProvider, cancellationToken);
-            if (!userId.HasValue)
+            var query = _dbContext.Products.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(request.Name))
             {
-                return new OperationResult<IEnumerable<ProductDto>>()
-                    .AddError("Unable to identify the authenticated user.");
+                query = query.Where(product => product.Name.Contains(request.Name));
+            }
+            if (request.CategoryId.HasValue)
+            {
+                query = query.Where(product => product.CategoryId == request.CategoryId.Value);
+            }
+            if (request.MinPrice.HasValue)
+            {
+                query = query.Where(product => Math.Round(product.BasePrice * (100m - product.DiscountPercentage) / 100m, 2) >= request.MinPrice.Value);
+            }
+            if (request.MaxPrice.HasValue)
+            {
+                query = query.Where(product => Math.Round(product.BasePrice * (100m - product.DiscountPercentage) / 100m, 2) <= request.MaxPrice.Value);
             }
 
-            var products = await _dbContext.Products
-                .AsNoTracking()
+            var products = await query
                 .Select(p => new ProductDto
                 {
                     Id = p.Id,

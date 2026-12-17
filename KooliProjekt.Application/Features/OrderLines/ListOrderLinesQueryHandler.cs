@@ -21,8 +21,17 @@ namespace KooliProjekt.Application.Features.OrderLines
 
         public async Task<OperationResult<IEnumerable<OrderLineDto>>> Handle(ListOrderLinesQuery request, CancellationToken cancellationToken)
         {
-            var orderLines = await _dbContext.OrderLines
-                .AsNoTracking()
+            var query = _dbContext.OrderLines.AsNoTracking();
+            if (request.OrderId.HasValue)
+            {
+                query = query.Where(line => line.OrderId == request.OrderId.Value);
+            }
+            if (request.ProductId.HasValue)
+            {
+                query = query.Where(line => line.ProductId == request.ProductId.Value);
+            }
+
+            var orderLines = await query
                 .Select(line => new OrderLineDto
                 {
                     Id = line.Id,

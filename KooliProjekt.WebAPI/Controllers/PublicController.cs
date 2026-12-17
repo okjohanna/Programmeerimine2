@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using KooliProjekt.Application.Features.Public;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
@@ -15,13 +16,15 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("Products")]
-        public async Task<IActionResult> ListProducts()
+        [AllowAnonymous]
+        public async Task<IActionResult> ListProducts([FromQuery] ListProductsQuery query)
         {
-            var result = await _mediator.Send(new ListProductsQuery());
+            var result = await _mediator.Send(query);
             return Result(result);
         }
 
         [HttpGet("Products/{id:int}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetProduct(int id)
         {
             if (id <= 0)
@@ -34,13 +37,15 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("Categories")]
-        public async Task<IActionResult> ListCategories()
+        [AllowAnonymous]
+        public async Task<IActionResult> ListCategories([FromQuery] ListCategoriesQuery query)
         {
-            var result = await _mediator.Send(new ListCategoriesQuery());
+            var result = await _mediator.Send(query);
             return Result(result);
         }
 
         [HttpGet("Categories/{id:int}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetCategory(int id)
         {
             if (id <= 0)
@@ -53,6 +58,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("Products/{productId:int}/Files")]
+        [AllowAnonymous]
         public async Task<IActionResult> ListProductFiles(int productId)
         {
             var result = await _mediator.Send(new ListFilesQuery { ProductId = productId });
@@ -60,6 +66,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("Products/{productId:int}/Files/{fileName}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetProductFile(int productId, string fileName)
         {
             var result = await _mediator.Send(new GetFileCommand
@@ -80,9 +87,9 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpGet("Orders")]
-        public async Task<IActionResult> ListMyOrders()
+        public async Task<IActionResult> ListMyOrders([FromQuery] ListMyOrdersQuery query)
         {
-            var result = await _mediator.Send(new ListMyOrdersQuery());
+            var result = await _mediator.Send(query);
             return Result(result);
         }
 

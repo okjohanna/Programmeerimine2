@@ -68,6 +68,14 @@ namespace KooliProjekt.WebAPI
             builder.Services.AddSingleton<IFileClient>(
                 new LocalFileClient(builder.Configuration["FilesRoot"]));
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("Frontend", policy => policy
+                    .AllowAnyOrigin()
+                    .AllowAnyHeader()
+                    .AllowAnyMethod());
+            });
+
             builder.Services.AddControllers()
                 .AddJsonOptions(o => o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
@@ -101,6 +109,8 @@ namespace KooliProjekt.WebAPI
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseCors("Frontend");
 
             app.UseAuthentication();
             app.UseAuthorization();

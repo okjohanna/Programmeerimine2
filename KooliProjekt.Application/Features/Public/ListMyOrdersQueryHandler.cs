@@ -31,9 +31,15 @@ namespace KooliProjekt.Application.Features.Public
                     .AddError("Unable to identify the authenticated user.");
             }
 
-            var orders = await _dbContext.Orders
+            var query = _dbContext.Orders
                 .AsNoTracking()
-                .Where(order => order.UserId == userId.Value)
+                .Where(order => order.UserId == userId.Value);
+            if (!string.IsNullOrWhiteSpace(request.Status))
+            {
+                query = query.Where(order => order.Status == request.Status);
+            }
+
+            var orders = await query
                 .OrderByDescending(order => order.Id)
                 .Select(order => new OrderDto
                 {
