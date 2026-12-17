@@ -17,6 +17,9 @@ namespace KooliProjekt.Application.Data
         public DbSet<Order> Orders { get; set; } = null!;
         public DbSet<OrderLine> OrderLines { get; set; } = null!;
         public DbSet<Product> Products { get; set; } = null!;
+        public DbSet<TodoList> TodoLists { get; set; }
+        public DbSet<TodoItem> TodoItems { get; set; }
+        public DbSet<User> Users { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

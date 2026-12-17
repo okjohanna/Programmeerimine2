@@ -10,30 +10,27 @@ namespace KooliProjekt.Application.Data
 
         public static void Generate(ApplicationDbContext context)
         {
-            if (context.Categories.Any())
+            if (!context.Categories.Any())
             {
-                return; // andmed on juba olemas
-            }
+                // ---- Kategooriad (35) ----
+                var categoryNames = new[]
+                {
+                    "Telefonid", "Sülearvutid", "Tahvelarvutid", "Telerid", "Kõrvaklapid",
+                    "Kaamerad", "Mängukonsoolid", "Nutikellad", "Väikekodumasinad", "Suurkodumasinad",
+                    "Tolmuimejad", "Köögitarvikud", "Mööbel", "Valgustid", "Aiatööriistad",
+                    "Elektritööriistad", "Jalgrattad", "Spordivarustus", "Matkavarustus", "Kosmeetika",
+                    "Parfüümid", "Raamatud", "Mänguasjad", "Lauamängud", "Kontoritarbed",
+                    "Koolitarbed", "Lemmikloomatarbed", "Autotarvikud", "Rõivad", "Jalatsid",
+                    "Kotid ja seljakotid", "Ehted", "Toidulisandid", "Kodutekstiil", "Kohv ja tee"
+                };
 
-            // ---- Kategooriad (35) ----
-            var categoryNames = new[]
-            {
-                "Telefonid", "Sülearvutid", "Tahvelarvutid", "Telerid", "Kõrvaklapid",
-                "Kaamerad", "Mängukonsoolid", "Nutikellad", "Väikekodumasinad", "Suurkodumasinad",
-                "Tolmuimejad", "Köögitarvikud", "Mööbel", "Valgustid", "Aiatööriistad",
-                "Elektritööriistad", "Jalgrattad", "Spordivarustus", "Matkavarustus", "Kosmeetika",
-                "Parfüümid", "Raamatud", "Mänguasjad", "Lauamängud", "Kontoritarbed",
-                "Koolitarbed", "Lemmikloomatarbed", "Autotarvikud", "Rõivad", "Jalatsid",
-                "Kotid ja seljakotid", "Ehted", "Toidulisandid", "Kodutekstiil", "Kohv ja tee"
-            };
+                var categories = categoryNames.Select(n => new Category { Name = n }).ToList();
+                context.Categories.AddRange(categories);
 
-            var categories = categoryNames.Select(n => new Category { Name = n }).ToList();
-            context.Categories.AddRange(categories);
-
-            // ---- Tooted (35, iga kategooria kohta üks) ----
-            // (nimi, kirjeldus, baashind, soodustus %)
-            var productData = new (string Name, string Desc, decimal Price, decimal Discount)[]
-            {
+                // ---- Tooted (35, iga kategooria kohta üks) ----
+                // (nimi, kirjeldus, baashind, soodustus %)
+                var productData = new (string Name, string Desc, decimal Price, decimal Discount)[]
+                {
                 ("Samsung Galaxy A55 5G 128 GB", "6,6\" Super AMOLED ekraan, 50 MP kaamera ja kuni kaks päeva akukestust.", 399.00m, 10),
                 ("Lenovo IdeaPad Slim 3 15,6\"", "Kerge sülearvuti kodu ja kooli jaoks: 16 GB mälu, 512 GB SSD.", 549.00m, 0),
                 ("Apple iPad 10,9\" 64 GB", "Wi-Fi tahvelarvuti Liquid Retina ekraaniga.", 429.00m, 5),
@@ -69,9 +66,9 @@ namespace KooliProjekt.Application.Data
                 ("D3-vitamiin 2000 IU, 120 kapslit", "Toidulisand, 4-kuune kuur.", 12.90m, 0),
                 ("Puuvillane voodipesukomplekt 150×210", "Satiinpuuvill, 2-osaline, tumehall.", 45.00m, 15),
                 ("Röstitud kohvioad 1 kg", "Kesktume rösti, Arabica ja Robusta segu.", 21.90m, 0)
-            };
+                };
 
-            var products = productData
+                var products = productData
                 .Select((p, i) => new Product
                 {
                     Name = p.Name,
@@ -82,32 +79,86 @@ namespace KooliProjekt.Application.Data
                     Category = categories[i]
                 })
                 .ToList();
-            context.Products.AddRange(products);
+                context.Products.AddRange(products);
 
-            // ---- Tellimused (35) ja read ----
-            var random = new Random(42); // fikseeritud seeme -> alati samad andmed
-            var statuses = new[] { OrderStatus.Pending, OrderStatus.Paid, OrderStatus.Delivered };
+                // ---- Tellimused (35) ja read ----
+                var random = new Random(42); // fikseeritud seeme -> alati samad andmed
+                var statuses = new[] { OrderStatus.Pending, OrderStatus.Paid, OrderStatus.Delivered };
 
-            for (var i = 0; i < 35; i++)
-            {
-                var order = new Order { Status = statuses[random.Next(statuses.Length)] };
-
-                var lineCount = random.Next(1, 4); // 1–3 rida
-                var chosen = products.OrderBy(_ => random.Next()).Take(lineCount).ToList();
-
-                foreach (var product in chosen)
+                for (var i = 0; i < 35; i++)
                 {
-                    var unitPrice = Math.Round(product.BasePrice * (100 - product.DiscountPercentage) / 100, 2);
+                    var order = new Order { Status = statuses[random.Next(statuses.Length)] };
 
-                    order.OrderLines.Add(new OrderLine
+                    var lineCount = random.Next(1, 4); // 1–3 rida
+                    var chosen = products.OrderBy(_ => random.Next()).Take(lineCount).ToList();
+
+                    foreach (var product in chosen)
                     {
-                        Product = product,
-                        Quantity = random.Next(1, 4),
-                        UnitPrice = unitPrice
-                    });
+                        var unitPrice = Math.Round(product.BasePrice * (100 - product.DiscountPercentage) / 100, 2);
+
+                        order.OrderLines.Add(new OrderLine
+                        {
+                            Product = product,
+                            Quantity = random.Next(1, 4),
+                            UnitPrice = unitPrice
+                        });
+                    }
+
+                    context.Orders.Add(order);
                 }
 
-                context.Orders.Add(order);
+                context.SaveChanges();
+            }
+
+            if (!context.Users.Any())
+            {
+                SeedUsers(context);
+                SeedTodoLists(context);
+                SeedTodoItems(context);
+            }
+        }
+
+        private static void SeedUsers(ApplicationDbContext context)
+        {
+            for (var i = 1; i <= 10; i++)
+            {
+                var user = new User
+                {
+                    UserName = $"User {i}",
+                    Email = $"user{i}@example.com",
+                    PasswordHash = $"PasswordHash{i}"
+                };
+                context.Users.Add(user);
+            }
+
+            context.SaveChanges();
+        }
+
+        private static void SeedTodoLists(ApplicationDbContext context)
+        {
+            for (var i = 1; i <= 10; i++)
+            {
+                var list = new TodoList
+                {
+                    Title = $"List {i}",
+                    UserId = i
+                };
+                context.TodoLists.Add(list);
+            }
+
+            context.SaveChanges();
+        }
+
+        private static void SeedTodoItems(ApplicationDbContext context)
+        {
+            for (var i = 1; i <= 10; i++)
+            {
+                var item = new TodoItem
+                {
+                    Title = $"Item {i}",
+                    TodoListId = i
+                };
+                context.TodoItems.Add(item);
             }
 
             context.SaveChanges();
