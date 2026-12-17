@@ -4,7 +4,7 @@ using System.Text;
 
 namespace KooliProjekt.Application.Data
 {
-    internal class Order
+    public class Order
     {
         public int Id { get; set; }
         public string Status { get; set; } = string.Empty;

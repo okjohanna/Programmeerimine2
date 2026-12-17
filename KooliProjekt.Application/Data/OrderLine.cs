@@ -4,7 +4,7 @@ using System.Text;
 
 namespace KooliProjekt.Application.Data
 {
-    internal class OrderLine
+    public class OrderLine
     {
         public int Id { get; set; }
         public int Quantity { get; set; }
