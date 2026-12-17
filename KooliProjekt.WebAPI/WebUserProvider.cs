@@ -17,16 +17,13 @@ namespace KooliProjekt.WebAPI
 
         public int? GetUserId()
         {
-            var claim = _httpContextAccessor.HttpContext.User.Claims
-                .Where(claim => claim.Type == ClaimTypes.NameIdentifier)
-                .FirstOrDefault();
+            var claim = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier);
+            return claim == null ? (int?)null : int.Parse(claim.Value);
+        }
 
-            if (claim == null)
-            {
-                return null;
-            }
-
-            return int.Parse(claim.Value);
+        public bool IsAdmin()
+        {
+            return _httpContextAccessor.HttpContext?.User?.IsInRole("Admin") == true;
         }
     }
 }

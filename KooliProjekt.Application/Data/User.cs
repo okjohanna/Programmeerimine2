@@ -24,5 +24,7 @@ namespace KooliProjekt.Application.Data
         public string PasswordHash { get; set; }
 
         public bool IsAdmin { get; set; }
+
+        public IList<Order> Orders { get; set; } = new List<Order>();
     }
 }

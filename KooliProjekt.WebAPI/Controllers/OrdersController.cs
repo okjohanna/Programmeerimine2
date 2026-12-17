@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using KooliProjekt.Application.Features.Orders;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
@@ -36,6 +37,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpPost("Save")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Save(SaveOrderCommand command)
         {
             var result = await _mediator.Send(command);
@@ -44,6 +46,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpDelete("Delete/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _mediator.Send(new DeleteOrderCommand { Id = id });

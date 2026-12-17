@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using KooliProjekt.Application.Features.Products;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,6 +38,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpPost("Save")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Save(SaveProductCommand command)
         {
             var result = await _mediator.Send(command);
@@ -45,6 +47,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpDelete("Delete/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var result = await _mediator.Send(new DeleteProductCommand { Id = id });
@@ -53,6 +56,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpPost("{productId:int}/Files")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddFile(int productId, IFormFile file)
         {
             using var content = file?.OpenReadStream();
@@ -67,6 +71,7 @@ namespace KooliProjekt.WebAPI.Controllers
         }
 
         [HttpDelete("{productId:int}/Files/{fileName}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteFile(int productId, string fileName)
         {
             var result = await _mediator.Send(new DeleteFileCommand

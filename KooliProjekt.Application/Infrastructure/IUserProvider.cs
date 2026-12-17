@@ -3,5 +3,6 @@
     public interface IUserProvider
     {
         int? GetUserId();
+        bool IsAdmin();
     }
 }

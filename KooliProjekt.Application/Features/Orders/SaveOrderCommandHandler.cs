@@ -36,7 +36,13 @@ namespace KooliProjekt.Application.Features.Orders
                     return result.AddPropertyError(nameof(request.Status), "New orders must start as pending.");
                 }
 
-                order = new Order();
+                if (request.UserId.HasValue &&
+                    !await _dbContext.Users.AnyAsync(user => user.Id == request.UserId.Value, cancellationToken))
+                {
+                    return result.AddPropertyError(nameof(request.UserId), "The selected user does not exist.");
+                }
+
+                order = new Order { UserId = request.UserId };
                 _dbContext.Orders.Add(order);
             }
             else

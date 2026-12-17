@@ -19,6 +19,9 @@ namespace KooliProjekt.Application.Data
         [Required, MaxLength(25)]
         public string Status { get; set; } = OrderStatus.Pending;
 
+        public int? UserId { get; set; }
+        public User User { get; set; }
+
         public IList<OrderLine> OrderLines { get; set; } = new List<OrderLine>();
     }
 }

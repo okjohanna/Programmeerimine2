@@ -27,6 +27,13 @@ namespace KooliProjekt.Application.Data
             modelBuilder.Entity<Product>().Property(p => p.BasePrice).HasPrecision(18, 2);
             modelBuilder.Entity<Product>().Property(p => p.DiscountPercentage).HasPrecision(5, 2);
             modelBuilder.Entity<OrderLine>().Property(l => l.UnitPrice).HasPrecision(18, 2);
+            modelBuilder.Entity<Order>().HasIndex(o => o.UserId);
+
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Ära kustuta tooteid koos kategooriaga ega tellimusridu koos tootega
             modelBuilder.Entity<Product>()

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Dto;
+using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -13,16 +14,26 @@ namespace KooliProjekt.Application.Features.Orders
     public class ListOrdersQueryHandler : IRequestHandler<ListOrdersQuery, OperationResult<IEnumerable<OrderDto>>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IUserProvider _userProvider;
 
-        public ListOrdersQueryHandler(ApplicationDbContext dbContext)
+        public ListOrdersQueryHandler(ApplicationDbContext dbContext, IUserProvider userProvider)
         {
             _dbContext = dbContext;
+            _userProvider = userProvider;
         }
 
         public async Task<OperationResult<IEnumerable<OrderDto>>> Handle(ListOrdersQuery request, CancellationToken cancellationToken)
         {
-            var orders = await _dbContext.Orders
-                .AsNoTracking()
+            var query = _dbContext.Orders.AsNoTracking();
+            if (!_userProvider.IsAdmin())
+            {
+                var userId = _userProvider.GetUserId();
+                query = userId.HasValue
+                    ? query.Where(order => order.UserId == userId.Value)
+                    : query.Where(order => false);
+            }
+
+            var orders = await query
                 .Select(o => new OrderDto
                 {
                     Id = o.Id,

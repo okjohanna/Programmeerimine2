@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Dto;
+using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,16 +13,26 @@ namespace KooliProjekt.Application.Features.Orders
     public class GetOrderHandler : IRequestHandler<GetOrderQuery, OperationResult<OrderDto>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IUserProvider _userProvider;
 
-        public GetOrderHandler(ApplicationDbContext dbContext)
+        public GetOrderHandler(ApplicationDbContext dbContext, IUserProvider userProvider)
         {
             _dbContext = dbContext;
+            _userProvider = userProvider;
         }
 
         public async Task<OperationResult<OrderDto>> Handle(GetOrderQuery request, CancellationToken cancellationToken)
         {
-            var order = await _dbContext.Orders
-                .AsNoTracking()
+            var query = _dbContext.Orders.AsNoTracking();
+            if (!_userProvider.IsAdmin())
+            {
+                var userId = _userProvider.GetUserId();
+                query = userId.HasValue
+                    ? query.Where(order => order.UserId == userId.Value)
+                    : query.Where(order => false);
+            }
+
+            var order = await query
                 .Where(o => o.Id == request.Id)
                 .Select(o => new OrderDto
                 {

@@ -9,5 +9,6 @@ namespace KooliProjekt.Application.Features.Orders
     {
         public int Id { get; set; }
         public string Status { get; set; } = string.Empty;
+        public int? UserId { get; set; }
     }
 }

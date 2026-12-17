@@ -55,7 +55,12 @@ namespace KooliProjekt.Application.Migrations
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Orders");
                 });
@@ -177,6 +182,18 @@ namespace KooliProjekt.Application.Migrations
                         });
 
                     b.ToTable("Users");
+
+                    b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("KooliProjekt.Application.Data.Order", b =>
+                {
+                    b.HasOne("KooliProjekt.Application.Data.User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("KooliProjekt.Application.Data.OrderLine", b =>
