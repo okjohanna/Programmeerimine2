@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class OrdersController : ApiControllerBase
+    public class OrdersController : AdminApiControllerBase
     {
         private readonly IMediator _mediator;
 
@@ -19,7 +19,6 @@ namespace KooliProjekt.WebAPI.Controllers
         public async Task<IActionResult> List()
         {
             var result = await _mediator.Send(new ListOrdersQuery());
-
             return Result(result);
         }
 
@@ -32,7 +31,6 @@ namespace KooliProjekt.WebAPI.Controllers
             }
 
             var result = await _mediator.Send(new GetOrderQuery { Id = id });
-
             return Result(result);
         }
 

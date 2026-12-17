@@ -2,27 +2,35 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Files;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace KooliProjekt.Application.Features.Products
+namespace KooliProjekt.Application.Features.Public
 {
     public class ListFilesQueryHandler : IRequestHandler<ListFilesQuery, OperationResult<IList<string>>>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IFileClient _fileClient;
+        private readonly IUserProvider _userProvider;
 
-        public ListFilesQueryHandler(ApplicationDbContext dbContext, IFileClient fileClient)
+        public ListFilesQueryHandler(ApplicationDbContext dbContext, IFileClient fileClient, IUserProvider userProvider)
         {
             _dbContext = dbContext;
             _fileClient = fileClient;
+            _userProvider = userProvider;
         }
 
         public async Task<OperationResult<IList<string>>> Handle(ListFilesQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<IList<string>>();
+            var userId = await PublicUserAccess.GetUserIdAsync(_dbContext, _userProvider, cancellationToken);
+            if (!userId.HasValue)
+            {
+                return result.AddError("Unable to identify the authenticated user.");
+            }
             if (request.ProductId <= 0)
             {
                 return result.AddPropertyError(nameof(request.ProductId), "A valid product ID is required.");

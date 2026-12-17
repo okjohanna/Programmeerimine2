@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using KooliProjekt.Application.Features.Products;
+using KooliProjekt.Application.Features.Public;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class ProductsController : ApiControllerBase
+    public class ProductsController : AdminApiControllerBase
     {
         private readonly IMediator _mediator;
 

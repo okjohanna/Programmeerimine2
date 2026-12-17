@@ -1,12 +1,13 @@
 ﻿using System.Threading.Tasks;
 using KooliProjekt.Application.Features.Categories;
+using KooliProjekt.Application.Features.Public;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KooliProjekt.WebAPI.Controllers
 {
-    public class CategoriesController : ApiControllerBase
+    public class CategoriesController : AdminApiControllerBase
     {
         private readonly IMediator _mediator;
 

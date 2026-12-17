@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
-namespace KooliProjekt.Application.Features.Products
+namespace KooliProjekt.Application.Features.Public
 {
     public class ListFilesQuery : IRequest<OperationResult<IList<string>>>
     {
