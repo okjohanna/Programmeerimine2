@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
 namespace KooliProjekt.Application.Features.Orders
 {
-    public class ListOrdersQuery : IRequest<OperationResult<IEnumerable<Order>>>
+    public class ListOrdersQuery : IRequest<OperationResult<IEnumerable<OrderDto>>>
     {
     }
 }

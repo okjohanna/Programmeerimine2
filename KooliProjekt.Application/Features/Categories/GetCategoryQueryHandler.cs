@@ -1,13 +1,15 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace KooliProjekt.Application.Features.Categories
 {
-    public class GetCategoryQueryHandler : IRequestHandler<GetCategoryQuery, OperationResult<Category>>
+    public class GetCategoryQueryHandler : IRequestHandler<GetCategoryQuery, OperationResult<CategoryDto>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,12 +18,18 @@ namespace KooliProjekt.Application.Features.Categories
             _dbContext = dbContext;
         }
 
-        public async Task<OperationResult<Category>> Handle(GetCategoryQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<CategoryDto>> Handle(GetCategoryQuery request, CancellationToken cancellationToken)
         {
             var category = await _dbContext.Categories
-                .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
+                .Where(c => c.Id == request.Id)
+                .Select(c => new CategoryDto
+                {
+                    Id = c.Id,
+                    Name = c.Name
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
-            return new OperationResult<Category>(category);
+            return new OperationResult<CategoryDto>(category);
         }
     }
 }
