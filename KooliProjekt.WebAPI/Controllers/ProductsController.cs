@@ -19,7 +19,7 @@ namespace KooliProjekt.WebAPI.Controllers
         {
             var result = await _mediator.Send(new ListProductsQuery());
 
-            return Ok(result);
+            return Result(result);
         }
 
         [HttpGet("Get/{id:int}")]
@@ -31,12 +31,8 @@ namespace KooliProjekt.WebAPI.Controllers
             }
 
             var result = await _mediator.Send(new GetProductQuery { Id = id });
-            if (result == null)
-            {
-                return NotFound();
-            }
 
-            return Ok(result);
+            return Result(result);
         }
     }
 }

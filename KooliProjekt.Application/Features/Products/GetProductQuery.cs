@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using KooliProjekt.Application.Data;
+﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
 namespace KooliProjekt.Application.Features.Products
 {
-    public class GetProductQuery : IRequest<Product>
+    public class GetProductQuery : IRequest<OperationResult<Product>>
     {
         public int Id { get; set; }
     }

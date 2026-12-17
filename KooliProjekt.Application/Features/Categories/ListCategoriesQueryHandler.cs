@@ -2,12 +2,13 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Categories
 {
-    public class ListCategoriesQueryHandler : IRequestHandler<ListCategoriesQuery, IEnumerable<Category>>
+    public class ListCategoriesQueryHandler : IRequestHandler<ListCategoriesQuery, OperationResult<IEnumerable<Category>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,9 +17,11 @@ namespace KooliProjekt.Application.Features.Categories
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<Category>> Handle(ListCategoriesQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<IEnumerable<Category>>> Handle(ListCategoriesQuery request, CancellationToken cancellationToken)
         {
-            return await _dbContext.Categories.ToListAsync(cancellationToken);
+            var categories = await _dbContext.Categories.ToListAsync(cancellationToken);
+
+            return new OperationResult<IEnumerable<Category>>(categories);
         }
     }
 }

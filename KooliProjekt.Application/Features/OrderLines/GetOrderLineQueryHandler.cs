@@ -1,12 +1,13 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.OrderLines
 {
-    public class GetOrderLinesHandler : IRequestHandler<GetOrderLineQuery, OrderLine>
+    public class GetOrderLinesHandler : IRequestHandler<GetOrderLineQuery, OperationResult<OrderLine>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -15,10 +16,12 @@ namespace KooliProjekt.Application.Features.OrderLines
             _dbContext = dbContext;
         }
 
-        public async Task<OrderLine> Handle(GetOrderLineQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<OrderLine>> Handle(GetOrderLineQuery request, CancellationToken cancellationToken)
         {
-            return await _dbContext.OrderLines
+            var orderLine = await _dbContext.OrderLines
                 .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
+
+            return new OperationResult<OrderLine>(orderLine);
         }
     }
 }

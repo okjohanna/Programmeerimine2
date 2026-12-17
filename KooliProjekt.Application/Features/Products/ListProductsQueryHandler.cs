@@ -2,12 +2,13 @@
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Products
 {
-    public class ListProductsQueryHandler : IRequestHandler<ListProductsQuery, IEnumerable<Product>>
+    public class ListProductsQueryHandler : IRequestHandler<ListProductsQuery, OperationResult<IEnumerable<Product>>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,9 +17,11 @@ namespace KooliProjekt.Application.Features.Products
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<Product>> Handle(ListProductsQuery request, CancellationToken cancellationToken)
+        public async Task<OperationResult<IEnumerable<Product>>> Handle(ListProductsQuery request, CancellationToken cancellationToken)
         {
-            return await _dbContext.Products.ToListAsync(cancellationToken);
+            var products = await _dbContext.Products.ToListAsync(cancellationToken);
+
+            return new OperationResult<IEnumerable<Product>>(products);
         }
     }
 }
